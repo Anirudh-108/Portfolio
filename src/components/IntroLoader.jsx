@@ -3,12 +3,14 @@ import { profile } from '../data/content'
 import { asset } from '../utils/asset'
 
 const TOTAL_DURATION_MS = 3100
-const EXIT_DURATION_MS = 750
+const EXIT_DURATION_MS = 900
 
-export default function IntroLoader({ onComplete }) {
+export default function IntroLoader({ onExitStart, onComplete }) {
   const [phase, setPhase] = useState('enter') // 'enter' | 'exit'
   const [progress, setProgress] = useState(0)
+  const [morphStyle, setMorphStyle] = useState({})
   const hasFinishedRef = useRef(false)
+  const logoRef = useRef(null)
 
   const [firstName, ...restName] = profile.name.split(' ')
   const lastName = restName.join(' ')
@@ -17,7 +19,29 @@ export default function IntroLoader({ onComplete }) {
     if (hasFinishedRef.current) return
     hasFinishedRef.current = true
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+
+    // Measure exact distance from intro logo to navbar logo for seamless morph
+    const introLogoEl = logoRef.current
+    const navLogoEl = document.querySelector('.navbar__logo-img')
+    if (introLogoEl && navLogoEl) {
+      const from = introLogoEl.getBoundingClientRect()
+      const to = navLogoEl.getBoundingClientRect()
+      const fromCx = from.left + from.width / 2
+      const fromCy = from.top + from.height / 2
+      const toCx = to.left + to.width / 2
+      const toCy = to.top + to.height / 2
+      const dx = toCx - fromCx
+      const dy = toCy - fromCy
+      const scale = from.width > 0 ? to.width / from.width : 1
+      setMorphStyle({
+        '--morph-x': `${dx}px`,
+        '--morph-y': `${dy}px`,
+        '--morph-scale': scale,
+      })
+    }
+
     setPhase('exit')
+    onExitStart?.()
     window.setTimeout(() => {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
       onComplete?.()
@@ -90,10 +114,11 @@ export default function IntroLoader({ onComplete }) {
       {/* Center showcase */}
       <div className="intro-stage">
         {/* Logo Emblem */}
-        <div className="intro-emblem" aria-hidden="true">
+        <div className="intro-emblem" style={morphStyle} aria-hidden="true">
           <div className="intro-emblem-ring" />
           <div className="intro-emblem-ring intro-emblem-ring-outer" />
           <img
+            ref={logoRef}
             src={asset('img/logo.png')}
             alt=""
             className="intro-emblem-logo"
