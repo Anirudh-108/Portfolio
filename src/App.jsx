@@ -25,7 +25,7 @@ const SECTIONS = [
 
 export default function App() {
   const activeSection = useActiveSection(SECTIONS)
-  const [showIntro, setShowIntro] = useState(true)
+  const [introState, setIntroState] = useState('active') // 'active' | 'exiting' | 'done'
 
   useEffect(() => {
     const handleContactClick = (e) => {
@@ -43,14 +43,19 @@ export default function App() {
   }, [])
 
   return (
-    <div className={`app ${showIntro ? 'is-intro-active' : 'is-intro-done'}`}>
+    <div className={`app is-intro-${introState}`}>
       <div className="app-bg" aria-hidden="true">
         <div className="app-bg-grid" />
         <div className="app-bg-orb app-bg-orb-1" />
         <div className="app-bg-orb app-bg-orb-2" />
         <div className="app-bg-orb app-bg-orb-3" />
       </div>
-      {showIntro && <IntroLoader onComplete={() => setShowIntro(false)} />}
+      {introState !== 'done' && (
+        <IntroLoader
+          onExitStart={() => setIntroState('exiting')}
+          onComplete={() => setIntroState('done')}
+        />
+      )}
       <Navbar activeSection={activeSection} />
       <main>
         <Hero />
