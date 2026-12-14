@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { profile } from '../data/content'
+import { asset } from '../utils/asset'
 
 const TOTAL_DURATION_MS = 3100
 const EXIT_DURATION_MS = 750
@@ -88,11 +89,15 @@ export default function IntroLoader({ onComplete }) {
 
       {/* Center showcase */}
       <div className="intro-stage">
-        {/* Monogram Emblem */}
+        {/* Logo Emblem */}
         <div className="intro-emblem" aria-hidden="true">
           <div className="intro-emblem-ring" />
           <div className="intro-emblem-ring intro-emblem-ring-outer" />
-          <span className="intro-emblem-text">{profile.shortName}</span>
+          <img
+            src={asset('img/logo.png')}
+            alt=""
+            className="intro-emblem-logo"
+          />
         </div>
 
         {/* Animated Name */}
