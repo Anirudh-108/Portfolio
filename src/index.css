@@ -2560,15 +2560,12 @@ button {
   animation: introSpin 6s linear infinite reverse;
 }
 
-.intro-emblem-text {
-  font-family: var(--mono);
-  font-size: 1.35rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  background: linear-gradient(135deg, #ffffff 0%, var(--accent) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.intro-emblem-logo {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.35));
 }
 
 /* Kinetic Name */
