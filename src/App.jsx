@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import About from './components/About'
@@ -23,6 +24,21 @@ const SECTIONS = [
 
 export default function App() {
   const activeSection = useActiveSection(SECTIONS)
+
+  useEffect(() => {
+    const handleContactClick = (e) => {
+      const link = e.target.closest('a[href="#contact"]')
+      if (!link) return
+      const target = document.getElementById('contact')
+      if (!target) return
+      e.preventDefault()
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      window.history.replaceState(null, '', '#contact')
+    }
+
+    document.addEventListener('click', handleContactClick)
+    return () => document.removeEventListener('click', handleContactClick)
+  }, [])
 
   return (
     <div className="app">
