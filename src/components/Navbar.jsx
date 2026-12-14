@@ -36,6 +36,9 @@ export default function Navbar({ activeSection }) {
         </a>
 
         <nav className={`navbar__nav ${menuOpen ? 'is-open' : ''}`}>
+          <div className="navbar__drawer-head">
+            <span className="navbar__drawer-label">Navigation</span>
+          </div>
           <ul>
             {navLinks.map((link) => (
               <li key={link.href}>
@@ -44,7 +47,8 @@ export default function Navbar({ activeSection }) {
                   className={activeSection === link.href.slice(1) ? 'is-active' : ''}
                   onClick={handleNav}
                 >
-                  {link.label}
+                  <span>{link.label}</span>
+                  <i className="bx bx-chevron-right navbar__link-arrow" aria-hidden="true" />
                 </a>
               </li>
             ))}
