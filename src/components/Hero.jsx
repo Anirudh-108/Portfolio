@@ -101,9 +101,6 @@ export default function Hero() {
             <a href="#projects" className="btn btn--primary">
               View My Work
             </a>
-            <a href="#contact" className="btn btn--ghost">
-              Let&apos;s Talk
-            </a>
             <a
               href={profile.resume}
               target="_blank"

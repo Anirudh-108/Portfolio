@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { navLinks } from '../data/content'
+import { useTheme } from '../hooks/useTheme'
 import { asset } from '../utils/asset'
 
 export default function Navbar({ activeSection }) {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const { theme, toggleTheme } = useTheme()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
@@ -48,21 +50,33 @@ export default function Navbar({ activeSection }) {
             ))}
           </ul>
           <a href="#contact" className="btn btn--primary navbar__cta" onClick={handleNav}>
-            Hire Me
+            Contact
           </a>
         </nav>
 
-        <button
-          type="button"
-          className={`navbar__toggle ${menuOpen ? 'is-open' : ''}`}
-          aria-label="Toggle menu"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((v) => !v)}
-        >
-          <span />
-          <span />
-          <span />
-        </button>
+        <div className="navbar__actions">
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          >
+            <i className={`bx ${theme === 'dark' ? 'bx-sun' : 'bx-moon'}`} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            className={`navbar__toggle ${menuOpen ? 'is-open' : ''}`}
+            aria-label="Toggle menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+        </div>
       </div>
       {menuOpen && <div className="navbar__overlay" onClick={() => setMenuOpen(false)} />}
     </header>
