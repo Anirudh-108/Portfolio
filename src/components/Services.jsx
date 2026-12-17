@@ -17,24 +17,34 @@ export default function Services() {
         />
 
         <StaggerGroup className="services__grid" stagger={0.07}>
-          {services.map((service) => (
-            <StaggerItem key={service.title}>
-              <SpotlightCard as="article" className="service-card">
-                <div className="service-card__icon">
-                  <i className={`bx ${service.icon}`} aria-hidden="true" />
-                </div>
-                <h3 className="service-card__title">{service.title}</h3>
-                <p className="service-card__desc">{service.description}</p>
-                <div className="service-card__tags">
-                  {service.points.map((point) => (
-                    <span key={point} className="tag-pill">
-                      {point}
-                    </span>
-                  ))}
-                </div>
-              </SpotlightCard>
-            </StaggerItem>
-          ))}
+          {services.map((service, idx) => {
+            const indexLabel = String(idx + 1).padStart(2, '0')
+            return (
+              <StaggerItem key={service.title}>
+                <SpotlightCard as="article" className="service-card">
+                  <div className="service-card__top">
+                    <div className="service-card__icon" aria-hidden="true">
+                      <i className={`bx ${service.icon}`} />
+                    </div>
+                    <span className="service-card__index">{indexLabel}</span>
+                  </div>
+
+                  <div className="service-card__body">
+                    <h3 className="service-card__title">{service.title}</h3>
+                    <p className="service-card__desc">{service.description}</p>
+                  </div>
+
+                  <div className="service-card__tags">
+                    {service.points.map((point) => (
+                      <span key={point} className="tag-pill">
+                        {point}
+                      </span>
+                    ))}
+                  </div>
+                </SpotlightCard>
+              </StaggerItem>
+            )
+          })}
         </StaggerGroup>
       </div>
     </section>

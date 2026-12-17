@@ -22,9 +22,9 @@ export const profile = {
   location: 'Chennai, India',
   availability: 'Open to opportunities',
   heroTagline:
-    'Software Engineer with nearly 2 years of experience in enterprise application development — backend engineering, RESTful APIs, cloud, Generative AI, Agentic AI, and CI/CD.',
+    'Software Engineer with over 2 years of experience in enterprise application development — backend engineering, RESTful APIs, cloud, Generative AI, Agentic AI, and CI/CD.',
   aboutIntro:
-    'Software Engineer with nearly 2 years of experience in enterprise application development, with hands-on experience in backend engineering, RESTful APIs, cloud technologies, Generative AI, Agentic AI, and CI/CD. Currently specializing in Java and Spring Boot, with experience building backend applications using Spring MVC, Spring Data JPA, Hibernate, SQL, and microservices architecture through enterprise-style personal projects.',
+    'Software Engineer with over 2 years of experience in enterprise application development, with hands-on experience in backend engineering, RESTful APIs, cloud technologies, Generative AI, Agentic AI, and CI/CD. Currently specializing in Java and Spring Boot, with experience building backend applications using Spring MVC, Spring Data JPA, Hibernate, SQL, and microservices architecture through enterprise-style personal projects.',
   aboutBody:
     'Experienced with Node.js, Express.js, Git, Docker, Azure Cloud, and DevOps practices. Knowledgeable in Retrieval-Augmented Generation (RAG), LLMs, LangChain, and LangGraph. Passionate about delivering reliable, scalable systems that solve real business problems.',
   techTags: ['Java', 'Spring Boot', 'Node.js', 'TypeScript', 'React', 'Azure', 'Redis', 'Kafka', 'LangGraph'],

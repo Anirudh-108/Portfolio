@@ -1776,7 +1776,7 @@ button {
 }
 
 /* ==========================================================================
-   Services Section (Apple Feature Grid)
+   Services / Capabilities Section (Apple Editorial Feature Grid)
    ========================================================================== */
 
 .services__grid {
@@ -1787,43 +1787,75 @@ button {
 
 .service-card {
   height: 100%;
-  padding: clamp(1.5rem, 2.5vw, 2rem);
+  padding: clamp(1.45rem, 2.4vw, 1.85rem);
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  gap: 1.15rem;
+  background: linear-gradient(
+    180deg,
+    var(--bg-surface) 0%,
+    var(--bg-elevated) 100%
+  );
+}
+
+.service-card:hover {
+  transform: translateY(-3px);
+}
+
+.service-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
 .service-card__icon {
-  width: 50px;
-  height: 50px;
-  border-radius: 15px;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
   display: grid;
   place-items: center;
-  font-size: 1.5rem;
+  font-size: 1.3rem;
   color: var(--accent);
   background: var(--accent-soft);
-  margin-bottom: 1.25rem;
+  border: 1px solid rgba(41, 151, 255, 0.16);
+  flex-shrink: 0;
+}
+
+.service-card__index {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+}
+
+.service-card__body {
+  flex: 1;
 }
 
 .service-card__title {
   font-family: var(--font-display);
-  font-size: 1.22rem;
+  font-size: 1.2rem;
   font-weight: 600;
-  letter-spacing: -0.022em;
-  margin-bottom: 0.6rem;
+  letter-spacing: -0.024em;
+  line-height: 1.24;
+  margin-bottom: 0.5rem;
 }
 
 .service-card__desc {
-  font-size: 0.9375rem;
+  font-size: 0.9rem;
   color: var(--text-secondary);
-  line-height: 1.58;
-  margin-bottom: 1.35rem;
-  flex: 1;
+  line-height: 1.56;
 }
 
 .service-card__tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.4rem;
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--border);
 }
 
 /* ==========================================================================
@@ -2704,6 +2736,27 @@ button {
   .contact__social {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .segmented-control {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 0.12rem;
+    padding: 0.25rem;
+  }
+
+  .segmented-control::-webkit-scrollbar {
+    display: none;
+  }
+
+  .segmented-control__btn {
+    padding: 0.42rem 0.78rem;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 }
 
