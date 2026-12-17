@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { MotionConfig } from 'motion/react'
 import IntroLoader from './components/IntroLoader'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
@@ -34,7 +35,7 @@ export default function App() {
       const target = document.getElementById('contact')
       if (!target) return
       e.preventDefault()
-      target.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
       window.history.replaceState(null, '', '#contact')
     }
 
@@ -43,31 +44,35 @@ export default function App() {
   }, [])
 
   return (
-    <div className={`app is-intro-${introState}`}>
-      <div className="app-bg" aria-hidden="true">
-        <div className="app-bg-grid" />
-        <div className="app-bg-orb app-bg-orb-1" />
-        <div className="app-bg-orb app-bg-orb-2" />
-        <div className="app-bg-orb app-bg-orb-3" />
+    <MotionConfig reducedMotion="user">
+      <div className={`app is-intro-${introState}`}>
+        <div className="app-ambient" aria-hidden="true">
+          <div className="app-ambient__glow app-ambient__glow--1" />
+          <div className="app-ambient__glow app-ambient__glow--2" />
+        </div>
+
+        {introState !== 'done' && (
+          <IntroLoader
+            onExitStart={() => setIntroState('exiting')}
+            onComplete={() => setIntroState('done')}
+          />
+        )}
+
+        <Navbar activeSection={activeSection} />
+
+        <main>
+          <Hero introDone={introState !== 'active'} />
+          <About />
+          <Experience />
+          <Services />
+          <Education />
+          <Certifications />
+          <Projects />
+          <Contact />
+        </main>
+
+        <Footer />
       </div>
-      {introState !== 'done' && (
-        <IntroLoader
-          onExitStart={() => setIntroState('exiting')}
-          onComplete={() => setIntroState('done')}
-        />
-      )}
-      <Navbar activeSection={activeSection} />
-      <main>
-        <Hero />
-        <About />
-        <Experience />
-        <Services />
-        <Education />
-        <Certifications />
-        <Projects />
-        <Contact />
-      </main>
-      <Footer />
-    </div>
+    </MotionConfig>
   )
 }
