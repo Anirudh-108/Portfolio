@@ -1,45 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
+import { motion } from 'motion/react'
 import { profile } from '../data/content'
 import { asset } from '../utils/asset'
+import { APPLE_EASE } from './MotionPrimitives'
 
-const TOTAL_DURATION_MS = 3100
-const EXIT_DURATION_MS = 900
+const TOTAL_DURATION_MS = 1900
+const EXIT_DURATION_MS = 680
 
 export default function IntroLoader({ onExitStart, onComplete }) {
   const [phase, setPhase] = useState('enter') // 'enter' | 'exit'
   const [progress, setProgress] = useState(0)
-  const [morphStyle, setMorphStyle] = useState({})
   const hasFinishedRef = useRef(false)
-  const logoRef = useRef(null)
-
-  const [firstName, ...restName] = profile.name.split(' ')
-  const lastName = restName.join(' ')
 
   const triggerExit = () => {
     if (hasFinishedRef.current) return
     hasFinishedRef.current = true
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-
-    // Measure exact distance from intro logo to navbar logo for seamless morph
-    const introLogoEl = logoRef.current
-    const navLogoEl = document.querySelector('.navbar__logo-img')
-    if (introLogoEl && navLogoEl) {
-      const from = introLogoEl.getBoundingClientRect()
-      const to = navLogoEl.getBoundingClientRect()
-      const fromCx = from.left + from.width / 2
-      const fromCy = from.top + from.height / 2
-      const toCx = to.left + to.width / 2
-      const toCy = to.top + to.height / 2
-      const dx = toCx - fromCx
-      const dy = toCy - fromCy
-      const scale = from.width > 0 ? to.width / from.width : 1
-      setMorphStyle({
-        '--morph-x': `${dx}px`,
-        '--morph-y': `${dy}px`,
-        '--morph-scale': scale,
-      })
-    }
-
     setPhase('exit')
     onExitStart?.()
     window.setTimeout(() => {
@@ -49,25 +25,21 @@ export default function IntroLoader({ onExitStart, onComplete }) {
   }
 
   useEffect(() => {
-    // Ensure page starts at the top and lock scroll while intro is active
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
     const prevOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
-    // Respect reduced motion
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    const duration = prefersReduced ? 900 : TOTAL_DURATION_MS
-
-    // Smooth progress counter 0 -> 100
+    const duration = prefersReduced ? 550 : TOTAL_DURATION_MS
     const startTime = performance.now()
     let rafId = 0
+
     const tick = (now) => {
       const elapsed = now - startTime
-      const ratio = Math.min(elapsed / (duration - 350), 1)
-      // Ease-out cubic
+      const ratio = Math.min(elapsed / Math.max(duration - 220, 200), 1)
       const eased = 1 - Math.pow(1 - ratio, 3)
       setProgress(Math.round(eased * 100))
       if (ratio < 1 && !hasFinishedRef.current) {
@@ -89,98 +61,80 @@ export default function IntroLoader({ onExitStart, onComplete }) {
   }, [])
 
   return (
-    <div
+    <motion.div
       className={`intro-loader ${phase === 'exit' ? 'is-exiting' : ''}`}
       role="status"
       aria-label={`Loading ${profile.name} portfolio`}
+      initial={{ opacity: 1 }}
+      animate={
+        phase === 'exit'
+          ? { opacity: 0, scale: 1.03, filter: 'blur(8px)' }
+          : { opacity: 1, scale: 1, filter: 'blur(0px)' }
+      }
+      transition={{ duration: EXIT_DURATION_MS / 1000, ease: APPLE_EASE }}
     >
-      {/* Ambient background layers */}
-      <div className="intro-grid" aria-hidden="true" />
-      <div className="intro-orb intro-orb-1" aria-hidden="true" />
-      <div className="intro-orb intro-orb-2" aria-hidden="true" />
+      <div className="intro-loader__glow" aria-hidden="true" />
 
-      {/* Top bar controls */}
-      <div className="intro-top-bar">
+      <div className="intro-loader__top">
         <button
           type="button"
-          className="intro-pill intro-skip"
+          className="intro-loader__skip"
           onClick={triggerExit}
         >
           <span>Skip</span>
-          <i className="bx bx-right-arrow-alt" />
+          <i className="bx bx-chevron-right" aria-hidden="true" />
         </button>
       </div>
 
-      {/* Center showcase */}
-      <div className="intro-stage">
-        {/* Logo Emblem */}
-        <div className="intro-emblem" style={morphStyle} aria-hidden="true">
-          <div className="intro-emblem-ring" />
-          <div className="intro-emblem-ring intro-emblem-ring-outer" />
+      <div className="intro-loader__stage">
+        <motion.div
+          className="intro-loader__emblem"
+          initial={{ opacity: 0, scale: 0.72 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.7, ease: APPLE_EASE }}
+        >
+          <div className="intro-loader__ring" aria-hidden="true" />
+          <div className="intro-loader__ring intro-loader__ring--outer" aria-hidden="true" />
           <img
-            ref={logoRef}
             src={asset('img/logo.png')}
             alt=""
-            className="intro-emblem-logo"
+            className="intro-loader__logo"
           />
-        </div>
+        </motion.div>
 
-        {/* Animated Name */}
-        <div className="intro-name-wrap">
-          <h1 className="intro-name">
-            <span className="intro-name-row">
-              {firstName.split('').map((char, i) => (
-                <span
-                  key={`f-${i}`}
-                  className="intro-char"
-                  style={{ '--char-i': i }}
-                >
-                  {char}
-                </span>
-              ))}
-            </span>
-            {lastName && (
-              <span className="intro-name-row intro-name-accent">
-                {lastName.split('').map((char, i) => (
-                  <span
-                    key={`l-${i}`}
-                    className="intro-char"
-                    style={{ '--char-i': firstName.length + i + 1 }}
-                  >
-                    {char === ' ' ? '\u00A0' : char}
-                  </span>
-                ))}
-              </span>
-            )}
-          </h1>
-        </div>
+        <motion.h1
+          className="intro-loader__name"
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.72, delay: 0.18, ease: APPLE_EASE }}
+        >
+          {profile.name}
+        </motion.h1>
 
-        {/* Expanding gradient divider */}
-        <div className="intro-divider" aria-hidden="true" />
+        <motion.p
+          className="intro-loader__role"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: 0.32, ease: APPLE_EASE }}
+        >
+          {profile.title}
+        </motion.p>
 
-        {/* Designation */}
-        <div className="intro-designation">
-          <span className="intro-designation-bracket">&lt;</span>
-          <span className="intro-designation-text">{profile.title}</span>
-          <span className="intro-designation-cursor" aria-hidden="true" />
-          <span className="intro-designation-bracket">/&gt;</span>
-        </div>
-
-        {/* Progress bar */}
-        <div className="intro-progress-wrap">
-          <div className="intro-progress-track">
+        <motion.div
+          className="intro-loader__bar-wrap"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.38 }}
+        >
+          <div className="intro-loader__bar-track">
             <div
-              className="intro-progress-fill"
-              style={{ width: `${progress}%` }}
+              className="intro-loader__bar-fill"
+              style={{ transform: `scaleX(${progress / 100})` }}
             />
           </div>
-          <div className="intro-progress-meta">
-            <span className="intro-status-dot" />
-            <span>Initializing Portfolio</span>
-            <span className="intro-progress-pct">{progress}%</span>
-          </div>
-        </div>
+          <span className="intro-loader__pct">{progress}%</span>
+        </motion.div>
       </div>
-    </div>
+    </motion.div>
   )
 }

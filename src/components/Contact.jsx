@@ -1,13 +1,19 @@
 import { useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import { profile } from '../data/content'
-import { useInView } from '../hooks/useScroll'
+import {
+  APPLE_EASE,
+  Reveal,
+  SectionHeader,
+  SpotlightCard,
+} from './MotionPrimitives'
 
 const initial = { name: '', email: '', subject: '', message: '' }
 
 export default function Contact() {
-  const [ref, inView] = useInView()
   const [form, setForm] = useState(initial)
   const [sent, setSent] = useState(false)
+  const [copiedKey, setCopiedKey] = useState(null)
 
   const onChange = (e) => {
     const { name, value } = e.target
@@ -26,124 +32,217 @@ export default function Contact() {
     setForm(initial)
   }
 
+  const copyValue = async (key, value) => {
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopiedKey(key)
+      window.setTimeout(() => setCopiedKey(null), 1800)
+    } catch {
+      // Clipboard API unavailable
+    }
+  }
+
   return (
-    <section className={`contact section ${inView ? 'is-visible' : ''}`} id="contact" ref={ref}>
-      <div className="section__head reveal">
-        <p className="eyebrow">Get In Touch</p>
-        <h2>Let&apos;s Work Together</h2>
-        <p className="section__sub">
-          Have a project in mind? Let&apos;s discuss how I can help bring your ideas to life.
-        </p>
-      </div>
+    <section className="contact section section--tinted" id="contact">
+      <div className="container">
+        <SectionHeader
+          eyebrow="Get In Touch"
+          title="Let’s build something remarkable."
+          subtitle="Have a project, role, or collaboration in mind? Reach out directly or drop a message below."
+        />
 
-      <div className="contact__grid">
-        <div className="contact__info reveal reveal--delay-1">
-          <h3>Let&apos;s talk about your project</h3>
-          <p>
-            I&apos;m always interested in hearing about new projects and opportunities. Whether you
-            have a question or just want to say hi, feel free to reach out!
-          </p>
+        <div className="contact__grid">
+          <Reveal className="contact__info-wrap">
+            <SpotlightCard className="contact__panel">
+              <h3 className="contact__heading">Direct Channels</h3>
+              <p className="contact__intro">
+                I&apos;m always open to discussing backend architecture, AI engineering, or new
+                opportunities. Expect a prompt, thoughtful reply.
+              </p>
 
-          <ul className="contact__list">
-            <li>
-              <i className="bx bx-envelope" />
-              <div>
-                <span>Email</span>
-                <a href={`mailto:${profile.email}`}>{profile.email}</a>
-              </div>
-            </li>
-            <li>
-              <i className="bx bx-phone" />
-              <div>
-                <span>Phone</span>
-                <a href={`tel:${profile.phone}`}>{profile.phone}</a>
-              </div>
-            </li>
-            <li>
-              <i className="bx bx-map" />
-              <div>
-                <span>Location</span>
-                <p>{profile.location}</p>
-              </div>
-            </li>
-            <li>
-              <i className="bx bxl-linkedin" />
-              <div>
-                <span>LinkedIn</span>
-                <a href={profile.linkedin} target="_blank" rel="noreferrer">
-                  {profile.linkedinLabel}
-                </a>
-              </div>
-            </li>
-          </ul>
+              <ul className="contact__list">
+                <li className="contact__item">
+                  <div className="contact__icon">
+                    <i className="bx bx-envelope" aria-hidden="true" />
+                  </div>
+                  <div className="contact__item-body">
+                    <span>Email</span>
+                    <a href={`mailto:${profile.email}`}>{profile.email}</a>
+                  </div>
+                  <button
+                    type="button"
+                    className="copy-btn"
+                    onClick={() => copyValue('email', profile.email)}
+                    aria-label="Copy email address"
+                    title="Copy email"
+                  >
+                    <i
+                      className={`bx ${copiedKey === 'email' ? 'bx-check' : 'bx-copy'}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </li>
 
-          <div className="contact__social">
-            <span>Follow me on social media</span>
-            <div>
-              <a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn">
-                <i className="bx bxl-linkedin" />
-              </a>
-              <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub">
-                <i className="bx bxl-github" />
-              </a>
-              <a href={profile.twitter} target="_blank" rel="noreferrer" aria-label="Twitter">
-                <i className="bx bxl-twitter" />
-              </a>
-            </div>
-          </div>
+                <li className="contact__item">
+                  <div className="contact__icon">
+                    <i className="bx bx-phone" aria-hidden="true" />
+                  </div>
+                  <div className="contact__item-body">
+                    <span>Phone</span>
+                    <a href={`tel:${profile.phone}`}>{profile.phone}</a>
+                  </div>
+                  <button
+                    type="button"
+                    className="copy-btn"
+                    onClick={() => copyValue('phone', profile.phone)}
+                    aria-label="Copy phone number"
+                    title="Copy phone"
+                  >
+                    <i
+                      className={`bx ${copiedKey === 'phone' ? 'bx-check' : 'bx-copy'}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </li>
+
+                <li className="contact__item">
+                  <div className="contact__icon">
+                    <i className="bx bx-map" aria-hidden="true" />
+                  </div>
+                  <div className="contact__item-body">
+                    <span>Location</span>
+                    <p>{profile.location}</p>
+                  </div>
+                </li>
+
+                <li className="contact__item">
+                  <div className="contact__icon">
+                    <i className="bx bxl-linkedin" aria-hidden="true" />
+                  </div>
+                  <div className="contact__item-body">
+                    <span>LinkedIn</span>
+                    <a href={profile.linkedin} target="_blank" rel="noreferrer">
+                      {profile.linkedinLabel}
+                    </a>
+                  </div>
+                </li>
+              </ul>
+
+              <div className="contact__social">
+                <span>Follow on social</span>
+                <div className="contact__social-links">
+                  <a
+                    href={profile.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="LinkedIn"
+                    className="icon-pill"
+                  >
+                    <i className="bx bxl-linkedin" />
+                  </a>
+                  <a
+                    href={profile.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="GitHub"
+                    className="icon-pill"
+                  >
+                    <i className="bx bxl-github" />
+                  </a>
+                  <a
+                    href={profile.twitter}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Twitter"
+                    className="icon-pill"
+                  >
+                    <i className="bx bxl-twitter" />
+                  </a>
+                </div>
+              </div>
+            </SpotlightCard>
+          </Reveal>
+
+          <Reveal delay={0.1}>
+            <SpotlightCard className="contact__panel">
+              <form className="contact__form" onSubmit={onSubmit}>
+                <div className="contact__row">
+                  <div className="field">
+                    <label htmlFor="contact-name">Your Name</label>
+                    <input
+                      id="contact-name"
+                      name="name"
+                      type="text"
+                      placeholder="Jane Appleseed"
+                      value={form.name}
+                      onChange={onChange}
+                      required
+                    />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="contact-email">Email Address</label>
+                    <input
+                      id="contact-email"
+                      name="email"
+                      type="email"
+                      placeholder="jane@example.com"
+                      value={form.email}
+                      onChange={onChange}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="field">
+                  <label htmlFor="contact-subject">Subject</label>
+                  <input
+                    id="contact-subject"
+                    name="subject"
+                    type="text"
+                    placeholder="Project inquiry or opportunity"
+                    value={form.subject}
+                    onChange={onChange}
+                  />
+                </div>
+
+                <div className="field">
+                  <label htmlFor="contact-message">Message</label>
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    rows="5"
+                    placeholder="Tell me about what you’re building…"
+                    value={form.message}
+                    onChange={onChange}
+                    required
+                  />
+                </div>
+
+                <div className="contact__submit-row">
+                  <button type="submit" className="btn btn--primary btn--lg">
+                    <span>Send Message</span>
+                    <i className="bx bx-send" aria-hidden="true" />
+                  </button>
+
+                  <AnimatePresence>
+                    {sent && (
+                      <motion.p
+                        className="contact__note"
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.3, ease: APPLE_EASE }}
+                      >
+                        <i className="bx bx-check-circle" aria-hidden="true" />
+                        Opening your email client…
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </form>
+            </SpotlightCard>
+          </Reveal>
         </div>
-
-        <form className="contact__form reveal reveal--delay-2" onSubmit={onSubmit}>
-          <div className="contact__row">
-            <label>
-              <span className="sr-only">Your Name</span>
-              <input
-                name="name"
-                type="text"
-                placeholder="Your Name"
-                value={form.name}
-                onChange={onChange}
-                required
-              />
-            </label>
-            <label>
-              <span className="sr-only">Your Email</span>
-              <input
-                name="email"
-                type="email"
-                placeholder="Your Email"
-                value={form.email}
-                onChange={onChange}
-                required
-              />
-            </label>
-          </div>
-          <label>
-            <span className="sr-only">Subject</span>
-            <input
-              name="subject"
-              type="text"
-              placeholder="Subject"
-              value={form.subject}
-              onChange={onChange}
-            />
-          </label>
-          <label>
-            <span className="sr-only">Message</span>
-            <textarea
-              name="message"
-              rows="6"
-              placeholder="Message"
-              value={form.message}
-              onChange={onChange}
-              required
-            />
-          </label>
-          <button type="submit" className="btn btn--primary">
-            Send Message
-          </button>
-          {sent && <p className="contact__note">Opening your email client…</p>}
-        </form>
       </div>
     </section>
   )

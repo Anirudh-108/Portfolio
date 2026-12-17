@@ -1,34 +1,41 @@
 import { services } from '../data/content'
-import { useInView } from '../hooks/useScroll'
+import {
+  SectionHeader,
+  SpotlightCard,
+  StaggerGroup,
+  StaggerItem,
+} from './MotionPrimitives'
 
 export default function Services() {
-  const [ref, inView] = useInView()
-
   return (
-    <section className={`services section ${inView ? 'is-visible' : ''}`} id="services" ref={ref}>
-      <div className="section__head reveal">
-        <p className="eyebrow">Services</p>
-        <h2>What I Offer</h2>
-        <p className="section__sub">
-          Full-stack development services tailored to modern product needs.
-        </p>
-      </div>
+    <section className="services section section--tinted" id="services">
+      <div className="container">
+        <SectionHeader
+          eyebrow="Capabilities"
+          title="What I Offer"
+          subtitle="Full-stack engineering, cloud architecture, and AI-powered systems tailored for modern products."
+        />
 
-      <div className="services__grid">
-        {services.map((service) => (
-          <article className="service-card" key={service.title}>
-            <div className="service-card__icon">
-              <i className={`bx ${service.icon}`} />
-            </div>
-            <h3>{service.title}</h3>
-            <p>{service.description}</p>
-            <div className="service-card__tags">
-              {service.points.map((point) => (
-                <span key={point}>{point}</span>
-              ))}
-            </div>
-          </article>
-        ))}
+        <StaggerGroup className="services__grid" stagger={0.07}>
+          {services.map((service) => (
+            <StaggerItem key={service.title}>
+              <SpotlightCard as="article" className="service-card">
+                <div className="service-card__icon">
+                  <i className={`bx ${service.icon}`} aria-hidden="true" />
+                </div>
+                <h3 className="service-card__title">{service.title}</h3>
+                <p className="service-card__desc">{service.description}</p>
+                <div className="service-card__tags">
+                  {service.points.map((point) => (
+                    <span key={point} className="tag-pill">
+                      {point}
+                    </span>
+                  ))}
+                </div>
+              </SpotlightCard>
+            </StaggerItem>
+          ))}
+        </StaggerGroup>
       </div>
     </section>
   )
